@@ -27,6 +27,10 @@ jobs:
       - name: Install API dependencies
         run: npm ci
         working-directory: apps/api
+      
+      - name: Generate Prisma Client
+        run: npm run prisma:generate
+        working-directory: apps/api
 
       - name: Build API
         run: npm run build
@@ -46,6 +50,10 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install API dependencies
+        run: npm ci
+        working-directory: apps/api
 
       - name: Install Web dependencies
         run: npm ci
