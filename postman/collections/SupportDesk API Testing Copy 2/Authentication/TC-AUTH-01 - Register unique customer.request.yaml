@@ -1,0 +1,55 @@
+$kind: http-request
+name: TC-AUTH-01 | Register unique customer
+description: "TC-AUTH-01: Pre-request generates a unique email; stores the created customer ID and email for later requests.. Expected HTTP 201."
+url: http://localhost:3000/api/auth/register
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "SupportDesk QA Customer",
+      "email": "{{qaEmail}}",
+      "password": "{{qaPassword}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |
+      
+      pm.test("TC-AUTH-01 returns HTTP 201", function () {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test("TC-AUTH-01 returns the standard API envelope", function () {
+          const body = pm.response.json();
+          pm.expect(body).to.have.all.keys("data", "error", "meta");
+          pm.expect(body.error).to.eql(null);
+          pm.expect(body.meta).to.be.an("object");
+      });
+
+      pm.test("TC-AUTH-01 response checks", function () {
+          const body = pm.response.json();
+
+          pm.expect(body.data.user.role).to.eql("CUSTOMER");
+          pm.expect(body.data.user).not.to.have.property("passwordHash");
+
+          if (pm.response.code === 201) {
+              pm.environment.set("customerEmail", body.data.user.email);
+              pm.collectionVariables.set("customerId", body.data.user.id);
+          }
+      });
+    language: text/javascript
+  - type: beforeRequest
+    code: |-
+      const uniqueEmail = "qa-customer-" + Date.now() + "@example.com";
+      pm.environment.set("qaEmail", uniqueEmail);
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 1000

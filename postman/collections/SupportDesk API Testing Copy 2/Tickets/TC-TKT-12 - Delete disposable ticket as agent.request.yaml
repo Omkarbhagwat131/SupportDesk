@@ -1,0 +1,31 @@
+$kind: http-request
+name: TC-TKT-12 | Delete disposable ticket as agent
+description: "TC-TKT-12: Delete disposable ticket as agent. Expected HTTP 200."
+url: "{{baseUrl}}/api/tickets/{{deleteTicketId}}"
+method: DELETE
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{agentToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-TKT-12 returns HTTP 200", function () { pm.response.to.have.status(200); });
+      pm.test("TC-TKT-12 returns the standard API envelope", function () {
+        const body = pm.response.json();
+        pm.expect(body).to.have.all.keys("data", "error", "meta");
+        pm.expect(body.error).to.eql(null); pm.expect(body.meta).to.be.an("object");
+      });
+      pm.test("TC-TKT-12 response checks", function () {
+        pm.expect(pm.response.json().data).to.eql(null);
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 14000

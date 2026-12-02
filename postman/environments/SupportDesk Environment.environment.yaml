@@ -1,0 +1,32 @@
+name: SupportDesk Environment
+values:
+  - key: baseUrl
+    value: 'http://localhost:3000'
+  - key: qaPassword
+    secret: true
+  - key: wrongPassword
+    value: Wrong-Password-For-Test-Only-2026!
+  - key: customerEmail
+    value: ''
+  - key: customerToken
+    secret: true
+  - key: agentToken
+    secret: true
+  - key: adminToken
+    secret: true
+  - key: agentEmail
+    value: ''
+  - key: agentPassword
+    value: ''
+  - key: adminEmail
+    value: ''
+  - key: adminPassword
+    value: ''
+  - key: qaEmail
+    value: ''
+  - key: deleteTicketId
+    value: ''
+  - key: ticketId
+    value: ''
+  - key: commentId
+    value: ''

@@ -1,0 +1,7 @@
+$kind: collection
+description: ""
+variables:
+  customerId: ""
+  ticketSubject: ""
+  json_web_token_0nin: ""
+  json_web_token_136j: ""

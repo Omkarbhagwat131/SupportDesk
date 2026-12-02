@@ -1,0 +1,33 @@
+$kind: http-request
+name: TC-AUTH-02 | Reject duplicate registration email
+description: "TC-AUTH-02: Reject duplicate registration email. Expected HTTP 409 (EMAIL_ALREADY_REGISTERED)."
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Duplicate QA Customer",
+      "email": "{{qaEmail}}",
+      "password": "{{qaPassword}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-AUTH-02 returns HTTP 409", function () { pm.response.to.have.status(409); });
+      pm.test("TC-AUTH-02 returns the standard API envelope", function () {
+        const body = pm.response.json();
+        pm.expect(body).to.have.all.keys("data", "error", "meta");
+        pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql("EMAIL_ALREADY_REGISTERED"); pm.expect(body.error.message).to.be.a("string").and.not.empty;
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 2000

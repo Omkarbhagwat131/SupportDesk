@@ -1,0 +1,33 @@
+$kind: http-request
+name: TC-AUTH-03 | Reject invalid registration fields
+description: "TC-AUTH-03: Reject invalid registration fields. Expected HTTP 400 (VALIDATION_ERROR)."
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "",
+      "email": "not-an-email",
+      "password": "short"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-AUTH-03 returns HTTP 400", function () { pm.response.to.have.status(400); });
+      pm.test("TC-AUTH-03 returns the standard API envelope", function () {
+        const body = pm.response.json();
+        pm.expect(body).to.have.all.keys("data", "error", "meta");
+        pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql("VALIDATION_ERROR"); pm.expect(body.error.message).to.be.a("string").and.not.empty;
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 3000
