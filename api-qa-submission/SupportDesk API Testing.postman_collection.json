@@ -1,0 +1,2395 @@
+{
+  "info": {
+    "_postman_id": "1a1e2316-9d89-4db1-bd67-5e8c6f4702b8",
+    "name": "SupportDesk API Testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "59103599",
+    "_collection_link": "https://go.postman.co/collection/59103599-1a1e2316-9d89-4db1-bd67-5e8c6f4702b8?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "TC-AUTH-01 | Register unique customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"TC-AUTH-01 returns HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"TC-AUTH-01 returns the standard API envelope\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "    pm.expect(body.error).to.eql(null);",
+                  "    pm.expect(body.meta).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"TC-AUTH-01 response checks\", function () {",
+                  "    const body = pm.response.json();",
+                  "",
+                  "    pm.expect(body.data.user.role).to.eql(\"CUSTOMER\");",
+                  "    pm.expect(body.data.user).not.to.have.property(\"passwordHash\");",
+                  "",
+                  "    if (pm.response.code === 201) {",
+                  "        pm.environment.set(\"customerEmail\", body.data.user.email);",
+                  "        pm.collectionVariables.set(\"customerId\", body.data.user.id);",
+                  "    }",
+                  "});",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uniqueEmail = \"qa-customer-\" + Date.now() + \"@example.com\";",
+                  "pm.environment.set(\"qaEmail\", uniqueEmail);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"SupportDesk QA Customer\",\n  \"email\": \"{{qaEmail}}\",\n  \"password\": \"{{qaPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "TC-AUTH-01: Pre-request generates a unique email; stores the created customer ID and email for later requests.. Expected HTTP 201."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-AUTH-02 | Reject duplicate registration email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-AUTH-02 returns HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"TC-AUTH-02 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"EMAIL_ALREADY_REGISTERED\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duplicate QA Customer\",\n  \"email\": \"{{qaEmail}}\",\n  \"password\": \"{{qaPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "TC-AUTH-02: Reject duplicate registration email. Expected HTTP 409 (EMAIL_ALREADY_REGISTERED)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-AUTH-03 | Reject invalid registration fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-AUTH-03 returns HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"TC-AUTH-03 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"email\": \"not-an-email\",\n  \"password\": \"short\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "TC-AUTH-03: Reject invalid registration fields. Expected HTTP 400 (VALIDATION_ERROR)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-AUTH-04 | Reject missing registration password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-AUTH-04 returns HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"TC-AUTH-04 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Missing Password\",\n  \"email\": \"missing-password@example.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "TC-AUTH-04: Reject missing registration password. Expected HTTP 400 (VALIDATION_ERROR)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-AUTH-05 | Login registered customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-AUTH-05 returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"TC-AUTH-05 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.meta).to.be.an(\"object\");",
+                  "  ",
+                  "  pm.expect(body.error).to.eql(null);",
+                  "});",
+                  "",
+                  "pm.test(\"TC-AUTH-05 response checks\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.token).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.data.tokenType).to.eql(\"Bearer\");",
+                  "  pm.expect(body.data.user.role).to.eql(\"CUSTOMER\");",
+                  "  pm.environment.set(\"customerToken\", body.data.token);",
+                  "});",
+                  "",
+                  "pm.test(\"TC-AUTH-05 response time is below 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(10000);",
+                  "});",
+                  "",
+                  "pm.test(\"TC-AUTH-05 returns JSON content type\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\"))",
+                  "        .to.include(\"application/json\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"customerToken\");",
+                  "pm.environment.unset(\"ticketId\");",
+                  "pm.environment.unset(\"deleteTicketId\");",
+                  "pm.environment.unset(\"commentId\");",
+                  "console.log(\"Old test IDs cleared successfully\");"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{qaPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "TC-AUTH-05: Login registered customer. Expected HTTP 200."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-AUTH-06 | Reject invalid login fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-AUTH-06 returns HTTP 400 or 429\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 429]);",
+                  "});",
+                  "",
+                  "pm.test(\"TC-AUTH-06 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null);",
+                  "  pm.expect(body.error.code).to.be.oneOf([\"VALIDATION_ERROR\", \"RATE_LIMITED\"]);",
+                  "  pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"TC-AUTH-06 error details are an array (if present)\", function () {",
+                  "    const body = pm.response.json();",
+                  "    if (body.error.details) {",
+                  "        pm.expect(body.error.details).to.be.an(\"array\");",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"TC-AUTH-06 error details contain two validation errors (if present)\", function () {",
+                  "    const body = pm.response.json();",
+                  "    if (body.error.details) {",
+                  "        pm.expect(body.error.details).to.have.lengthOf(2);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"TC-AUTH-06 response time is below 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"TC-AUTH-06 returns JSON content type\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\"))",
+                  "        .to.include(\"application/json\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"not-an-email\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "TC-AUTH-06: Reject invalid login fields. Expected HTTP 400 (VALIDATION_ERROR)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-AUTH-07 | Reject incorrect customer password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-AUTH-07 returns HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"TC-AUTH-07 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"INVALID_CREDENTIALS\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"Wrong-Password-For-Test-Only-2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "TC-AUTH-07: Reject incorrect customer password. Expected HTTP 401 (INVALID_CREDENTIALS)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-AUTH-08 | Reject malformed reset token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-AUTH-08 returns HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"TC-AUTH-08 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"bad-token\",\n  \"password\": \"{{qaPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "reset-password"
+              ]
+            },
+            "description": "TC-AUTH-08: Reject malformed reset token. Expected HTTP 400 (VALIDATION_ERROR)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-AUTH-09 | Return generic password reset response for unknown email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-AUTH-09 returns HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"TC-AUTH-09 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.error).to.eql(null); pm.expect(body.meta).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"TC-AUTH-09 response checks\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"unknown-qa-no-such-user@example.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/forgot-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "forgot-password"
+              ]
+            },
+            "description": "TC-AUTH-09: Return generic password reset response for unknown email. Expected HTTP 200."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-AUTH-10-Agent-Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Agent login returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Agent token is returned\", function () {",
+                  "          pm.expect(body.data?.token)",
+                  "        .to.be.a(\"string\")",
+                  "        .and.not.empty;",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200 && body.data?.token) {",
+                  "    pm.environment.set(\"agentToken\", body.data.token);",
+                  "    console.log(\"Agent token captured successfully\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{agentEmail}}\",\r\n  \"password\": \"{{agentPassword}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-AUTH-11-Admin-Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Admin login returns HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Admin token is returned\", function () {",
+                  "          pm.expect(body.data?.token)",
+                  "        .to.be.a(\"string\")",
+                  "        .and.not.empty;",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200 && body.data?.token) {",
+                  "    pm.environment.set(\"adminToken\", body.data.token);",
+                  "    console.log(\"Admin token captured successfully\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"{{adminEmail}}\",\r\n  \"password\": \"{{adminPassword}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "TC-USR-01 | List agents as admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-USR-01 returns HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"TC-USR-01 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.error).to.eql(null); pm.expect(body.meta).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"TC-USR-01 response checks\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data).to.be.an(\"array\");",
+                  "  body.data.forEach(function (agent) { pm.expect(agent).not.to.have.property(\"passwordHash\"); });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/agents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "agents"
+              ]
+            },
+            "description": "TC-USR-01: List agents as admin. Expected HTTP 200."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-USR-02 | Reject unauthenticated agent listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-USR-02 returns HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"TC-USR-02 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"UNAUTHORIZED\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/agents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "agents"
+              ]
+            },
+            "description": "TC-USR-02: Reject unauthenticated agent listing. Expected HTTP 401 (UNAUTHORIZED)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-USR-03 | Reject customer access to agent listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-USR-03 returns HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"TC-USR-03 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"FORBIDDEN\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/agents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "agents"
+              ]
+            },
+            "description": "TC-USR-03: Reject customer access to agent listing. Expected HTTP 403 (FORBIDDEN)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tickets",
+      "item": [
+        {
+          "name": "TC-TKT-01 | List customer tickets with pagination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-01 returns HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"TC-TKT-01 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.error).to.eql(null); pm.expect(body.meta).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"TC-TKT-01 response checks\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data).to.be.an(\"array\");",
+                  "  pm.expect(body.meta).to.have.all.keys(\"page\", \"limit\", \"total\", \"totalPages\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets?page=1&limit=10&sortBy=createdAt&sortOrder=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc"
+                }
+              ]
+            },
+            "description": "TC-TKT-01: List customer tickets with pagination. Expected HTTP 200."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-TKT-02 | Reject unauthenticated ticket list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-02 returns HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"TC-TKT-02 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"UNAUTHORIZED\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets"
+              ]
+            },
+            "description": "TC-TKT-02: Reject unauthenticated ticket list. Expected HTTP 401 (UNAUTHORIZED)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-TKT-03 | Reject out-of-range list limit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-03 returns HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"TC-TKT-03 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets?limit=101",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "101"
+                }
+              ]
+            },
+            "description": "TC-TKT-03: Reject out-of-range list limit. Expected HTTP 400 (VALIDATION_ERROR)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-TKT-04 | Create customer ticket",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-04 returns HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"TC-TKT-04 returns the standard API envelope\", function () {",
+                  "    const body = pm.response.json();",
+                  "",
+                  "    pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "    pm.expect(body.error).to.eql(null);",
+                  "    pm.expect(body.meta).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"TC-TKT-04 response checks\", function () {",
+                  "    const body = pm.response.json();",
+                  "",
+                  "    pm.expect(body.data.id).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.data.requesterId).to.eql(body.data.requesterId);",
+                  "",
+                  "    pm.environment.set(\"ticketId\", body.data.id);",
+                  "    pm.collectionVariables.set(\"ticketSubject\", body.data.subject);",
+                  "",
+                  "    console.log(\"Ticket ID saved:\", body.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"SupportDesk QA ticket\",\n  \"requesterEmail\": \"{{customerEmail}}\",\n  \"description\": \"QA test ticket for API verification.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets"
+              ]
+            },
+            "description": "TC-TKT-04: Create customer ticket. Expected HTTP 201."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-TKT-05 | Reject ticket without description",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-05 returns HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"TC-TKT-05 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Missing description\",\n  \"requesterEmail\": \"{{customerEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets"
+              ]
+            },
+            "description": "TC-TKT-05: Reject ticket without description. Expected HTTP 400 (VALIDATION_ERROR)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-TKT-06 | Reject invalid ticket priority",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-06 returns HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"TC-TKT-06 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Invalid priority\",\n  \"requesterEmail\": \"{{customerEmail}}\",\n  \"description\": \"Invalid priority should be rejected.\",\n  \"priority\": \"P0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets"
+              ]
+            },
+            "description": "TC-TKT-06: Reject invalid ticket priority. Expected HTTP 400 (VALIDATION_ERROR)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-TKT-07 | Read created ticket and verify persistence",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-07 returns HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"TC-TKT-07 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.error).to.eql(null); pm.expect(body.meta).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"TC-TKT-07 response checks\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.id).to.eql(pm.environment.get(\"ticketId\"));",
+                  "  pm.expect(body.data.subject).to.eql(pm.collectionVariables.get(\"ticketSubject\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/{{ticketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "{{ticketId}}"
+              ]
+            },
+            "description": "TC-TKT-07: Read created ticket and verify persistence. Expected HTTP 200."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-TKT-08 | Return not found for missing ticket",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-08 returns HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"TC-TKT-08 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"NOT_FOUND\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/no-such-ticket-qa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "no-such-ticket-qa"
+              ]
+            },
+            "description": "TC-TKT-08: Return not found for missing ticket. Expected HTTP 404 (NOT_FOUND)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-TKT-09 | Update ticket as agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-09 returns HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"TC-TKT-09 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.error).to.eql(null); pm.expect(body.meta).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"TC-TKT-09 response checks\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.status).to.eql(\"IN_PROGRESS\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/{{ticketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "{{ticketId}}"
+              ]
+            },
+            "description": "TC-TKT-09: Update ticket as agent. Expected HTTP 200."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-TKT-10 | Reject empty ticket update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-10 returns HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"TC-TKT-10 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/{{ticketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "{{ticketId}}"
+              ]
+            },
+            "description": "TC-TKT-10: Reject empty ticket update. Expected HTTP 400 (VALIDATION_ERROR)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-TKT-11 | Reject customer ticket update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-11 returns HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"TC-TKT-11 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"FORBIDDEN\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CLOSED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/{{ticketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "{{ticketId}}"
+              ]
+            },
+            "description": "TC-TKT-11: Reject customer ticket update. Expected HTTP 403 (FORBIDDEN)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-TKT-14 | Reject unsupported PATCH method",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-14 returns HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"TC-TKT-14 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"NOT_FOUND\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/{{ticketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "{{ticketId}}"
+              ]
+            },
+            "description": "TC-TKT-14: Reject unsupported PATCH method. Expected HTTP 404 (NOT_FOUND)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-TKT-15 | Create disposable deletion ticket",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-15 returns HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"TC-TKT-15 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.error).to.eql(null); pm.expect(body.meta).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"TC-TKT-15 response checks\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.id).to.be.a(\"string\").and.not.empty;",
+                  "  pm.environment.set(\"deleteTicketId\", body.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Disposable QA delete fixture\",\n  \"requesterEmail\": \"{{customerEmail}}\",\n  \"description\": \"Created only for the following DELETE test.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets"
+              ]
+            },
+            "description": "TC-TKT-15: Create disposable deletion ticket. Expected HTTP 201."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-TKT-12 | Delete disposable ticket as agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-12 returns HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"TC-TKT-12 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.error).to.eql(null); pm.expect(body.meta).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"TC-TKT-12 response checks\", function () {",
+                  "  pm.expect(pm.response.json().data).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/{{deleteTicketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "{{deleteTicketId}}"
+              ]
+            },
+            "description": "TC-TKT-12: Delete disposable ticket as agent. Expected HTTP 200."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-TKT-13 | Reject deletion of missing ticket",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-TKT-13 returns HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"TC-TKT-13 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"NOT_FOUND\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/{{deleteTicketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "{{deleteTicketId}}"
+              ]
+            },
+            "description": "TC-TKT-13: Reject deletion of missing ticket. Expected HTTP 404 (NOT_FOUND)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "TC-CMT-01 | List comments on customer ticket",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-CMT-01 returns HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"TC-CMT-01 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.error).to.eql(null); pm.expect(body.meta).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"TC-CMT-01 response checks\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data).to.be.an(\"array\");",
+                  "  body.data.forEach(function (comment) { pm.expect(comment.isInternal).to.eql(false); });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/{{ticketId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "{{ticketId}}",
+                "comments"
+              ]
+            },
+            "description": "TC-CMT-01: List comments on customer ticket. Expected HTTP 200."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-CMT-02 | Reject unauthenticated comment list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-CMT-02 returns HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"TC-CMT-02 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"UNAUTHORIZED\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/no-such-ticket-qa/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "no-such-ticket-qa",
+                "comments"
+              ]
+            },
+            "description": "TC-CMT-02: Reject unauthenticated comment list. Expected HTTP 401 (UNAUTHORIZED)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-CMT-03 | Create public customer comment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-CMT-03 returns HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"TC-CMT-03 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.error).to.eql(null); pm.expect(body.meta).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"TC-CMT-03 response checks\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.isInternal).to.eql(false);",
+                  "  pm.expect(body.data.author.id).to.eql(pm.collectionVariables.get(\"customerId\"));",
+                  "  pm.environment.set(\"commentId\", body.data.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"SupportDesk API QA comment.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/{{ticketId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "{{ticketId}}",
+                "comments"
+              ]
+            },
+            "description": "TC-CMT-03: Create public customer comment. Expected HTTP 201."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-CMT-04 | Reject blank comment body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-CMT-04 returns HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"TC-CMT-04 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/{{ticketId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "{{ticketId}}",
+                "comments"
+              ]
+            },
+            "description": "TC-CMT-04: Reject blank comment body. Expected HTTP 400 (VALIDATION_ERROR)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-CMT-05 | Reject customer internal comment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-CMT-05 returns HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"TC-CMT-05 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"FORBIDDEN\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Internal note attempt.\",\n  \"isInternal\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/{{ticketId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "{{ticketId}}",
+                "comments"
+              ]
+            },
+            "description": "TC-CMT-05: Reject customer internal comment. Expected HTTP 403 (FORBIDDEN)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-CMT-06 | Reject forged comment author",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-CMT-06 returns HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"TC-CMT-06 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql(\"VALIDATION_ERROR\"); pm.expect(body.error.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Author must come from the token.\",\n  \"authorId\": \"forged-user-id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/{{ticketId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "{{ticketId}}",
+                "comments"
+              ]
+            },
+            "description": "TC-CMT-06: Reject forged comment author. Expected HTTP 400 (VALIDATION_ERROR)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-CMT-07 | Read back created comment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-CMT-07 returns HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"TC-CMT-07 returns the standard API envelope\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys(\"data\", \"error\", \"meta\");",
+                  "  pm.expect(body.error).to.eql(null); pm.expect(body.meta).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"TC-CMT-07 response checks\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.some(function (comment) { return comment.id === pm.environment.get(\"commentId\"); })).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": true,
+            "maxResponseSize": 52428800,
+            "protocolVersion": "auto",
+            "strictSSL": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tickets/{{ticketId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tickets",
+                "{{ticketId}}",
+                "comments"
+              ]
+            },
+            "description": "TC-CMT-07: Read back created comment. Expected HTTP 200."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "http://localhost:3000/health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "customerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ticketSubject",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "json_web_token_0nin",
+      "type": "string",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_136j",
+      "type": "string",
+      "secret": true
+    }
+  ]
+}

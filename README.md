@@ -9,41 +9,113 @@ SupportDesk is a customer support platform under development. The repository inc
 ```text
 supportdesk/
 ├── apps/
-│   ├── api/          # Ticket CSV importer and Prisma database tools
-│   ├── web/          # Placeholder for the planned web dashboard
-│   └── mobile/       # Placeholder for the planned mobile application
+│   ├── api/          # Express API, ticket importer and Prisma database tools
+│   ├── web/          # React web dashboard
 ├── agents/           # Placeholder for agent configurations and prompts
 ├── automation/
 │   └── n8n/          # Placeholder for n8n workflows
 ├── postman/          # Placeholder for API collections and environments
 ├── infra/            # Placeholder for infrastructure and deployment files
 ├── prisma/           # PostgreSQL schema and migrations
-├── compose.yaml       # Local PostgreSQL service
+├── compose.yaml       # Docker Compose services: PostgreSQL, migrations, API and web
 ├── docs/             # Project documentation and prompt journal
 ├── .github/
-│   └── workflows/    # Placeholder for GitHub Actions workflows
+│   └── workflows/    # GitHub Actions CI workflows
 ├── .gitignore        # Excluded files, folders, and local secrets
 ├── .env.example      # Template for environment variables (safe placeholders)
 └── README.md         # Project overview and documentation
 ```
 
-## Local PostgreSQL database
+## Docker Containerization
 
-The API's Prisma schema describes the ticket fields emitted by the CSV importer. To start the local PostgreSQL database, first create a root `.env` from the safe development template, then start Docker Compose:
+SupportDesk can run locally using Docker Compose. The default stack includes PostgreSQL, database migrations, the Express API, and the React web dashboard.
+
+### Prerequisites
+
+- Docker Desktop installed and running
+- Docker Compose v2
+- Git
+
+### Environment setup
+
+Create your local environment file if it does not already exist:
 
 ```powershell
-Copy-Item .env.example .env
-docker compose up -d
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Install the API dependencies, apply the initial migration, and generate the Prisma Client:
+Edit `.env` and replace the placeholder `JWT_SECRET` with a secure random secret of at least 32 bytes. Never commit `.env`.
+
+### Build and start the application
+
+Build the API and web images, then start all default services:
+
+```powershell
+docker compose up -d --build
+```
+
+The default stack starts PostgreSQL, database migrations, the API, and the web dashboard.
+
+### Verify the application
+
+Check container status:
+
+```powershell
+docker compose ps -a
+```
+
+Check the API health endpoint:
+
+```powershell
+Invoke-RestMethod http://localhost:3000/health
+```
+
+Check the web dashboard:
+
+```powershell
+Invoke-WebRequest http://localhost:5173 -UseBasicParsing
+```
+
+The dashboard is available at `http://localhost:5173` and the API health endpoint is at `http://localhost:3000/health`.
+
+### Logs and shutdown
+
+View service logs:
+
+```powershell
+docker compose logs api
+docker compose logs web
+docker compose logs migrate
+```
+
+Stop the application while retaining database volumes:
+
+```powershell
+docker compose down
+```
+
+Do not use `docker compose down -v` unless you intentionally want to delete the database volumes and their data.
+
+## Manual PostgreSQL / Native Development
+
+This section describes running the API directly on your machine while using Docker only for PostgreSQL.
+
+Create a root `.env` file if one does not already exist, then start PostgreSQL:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+docker compose up -d postgres
+```
+
+Install the API dependencies, generate the Prisma Client, apply database migrations, and seed the sample data:
 
 ```powershell
 npm install --prefix apps/api
-npm run db:migrate --prefix apps/api
 npm run prisma:generate --prefix apps/api
+npm run db:migrate --prefix apps/api
 npm run db:seed --prefix apps/api
 ```
+
 
 The local database listens on `localhost:5432` and persists data in the `supportdesk_postgres_data` Docker volume. The credentials in `.env.example` are for local development only; change them before using any non-local environment. Stop the database with `docker compose down` (the named volume is retained). To remove the database and its data, use `docker compose down -v`.
 
@@ -105,7 +177,7 @@ npm install --prefix apps/web
 npm run dev --prefix apps/web
 ```
 
-The dashboard is available at `http://localhost:5173` and uses `VITE_API_URL` for the API base URL. Copy [`apps/web/.env.example`](./apps/web/.env.example) to `apps/web/.env` if you need to override the default `http://localhost:3000` API URL.
+The dashboard is available at `http://localhost:5173` and uses `VITE_API_BASE_URL` for the API base URL. Copy [`apps/web/.env.example`](./apps/web/.env.example) to `apps/web/.env` if you need to override the default `http://localhost:3000` API URL.
 
 ### Isolated integration tests
 

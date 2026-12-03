@@ -1,0 +1,25 @@
+$kind: http-request
+name: TC-USR-03 | Reject customer access to agent listing
+description: "TC-USR-03: Reject customer access to agent listing. Expected HTTP 403 (FORBIDDEN)."
+url: "{{baseUrl}}/api/users/agents"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{customerToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-USR-03 returns HTTP 403", function () { pm.response.to.have.status(403); });
+      pm.test("TC-USR-03 returns the standard API envelope", function () {
+        const body = pm.response.json();
+        pm.expect(body).to.have.all.keys("data", "error", "meta");
+        pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql("FORBIDDEN"); pm.expect(body.error.message).to.be.a("string").and.not.empty;
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 3000

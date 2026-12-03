@@ -1,0 +1,34 @@
+$kind: http-request
+name: TC-CMT-05 | Reject customer internal comment
+description: "TC-CMT-05: Reject customer internal comment. Expected HTTP 403 (FORBIDDEN)."
+url: "{{baseUrl}}/api/tickets/{{ticketId}}/comments"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "body": "Internal note attempt.",
+      "isInternal": true
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{customerToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-CMT-05 returns HTTP 403", function () { pm.response.to.have.status(403); });
+      pm.test("TC-CMT-05 returns the standard API envelope", function () {
+        const body = pm.response.json();
+        pm.expect(body).to.have.all.keys("data", "error", "meta");
+        pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql("FORBIDDEN"); pm.expect(body.error.message).to.be.a("string").and.not.empty;
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 5000

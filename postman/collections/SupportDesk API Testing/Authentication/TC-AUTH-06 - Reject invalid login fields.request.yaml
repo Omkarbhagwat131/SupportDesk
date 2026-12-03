@@ -1,0 +1,60 @@
+$kind: http-request
+name: TC-AUTH-06 | Reject invalid login fields
+description: "TC-AUTH-06: Reject invalid login fields. Expected HTTP 400 (VALIDATION_ERROR)."
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "not-an-email",
+      "password": ""
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-AUTH-06 returns HTTP 400 or 429", function () {
+          pm.expect(pm.response.code).to.be.oneOf([400, 429]);
+      });
+
+      pm.test("TC-AUTH-06 returns the standard API envelope", function () {
+        const body = pm.response.json();
+        pm.expect(body).to.have.all.keys("data", "error", "meta");
+        pm.expect(body.data).to.eql(null);
+        pm.expect(body.error.code).to.be.oneOf(["VALIDATION_ERROR", "RATE_LIMITED"]);
+        pm.expect(body.error.message).to.be.a("string").and.not.empty;
+      });
+
+      pm.test("TC-AUTH-06 error details are an array (if present)", function () {
+          const body = pm.response.json();
+          if (body.error.details) {
+              pm.expect(body.error.details).to.be.an("array");
+          }
+      });
+
+      pm.test("TC-AUTH-06 error details contain two validation errors (if present)", function () {
+          const body = pm.response.json();
+          if (body.error.details) {
+              pm.expect(body.error.details).to.have.lengthOf(2);
+          }
+      });
+
+      pm.test("TC-AUTH-06 response time is below 2000ms", function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      pm.test("TC-AUTH-06 returns JSON content type", function () {
+          pm.expect(pm.response.headers.get("Content-Type"))
+              .to.include("application/json");
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 6000

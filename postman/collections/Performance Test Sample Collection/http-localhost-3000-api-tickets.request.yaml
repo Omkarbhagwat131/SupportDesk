@@ -1,0 +1,27 @@
+$kind: http-request
+name: http://localhost:3000/api/tickets
+description: ""
+url: http://localhost:3000/api/tickets
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"subject\": \"Unable to access my account\",\r
+
+    \  \"requesterEmail\": \"your-account-email@example.com\",\r
+
+    \  \"description\": \"I need help signing in.\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0tm5}}"
+settings:
+  protocolVersion: auto
+  strictSSL: false
+  followRedirects: true
+  disableCookies: false
+  maxResponseSize: 52428800
+order: 5000

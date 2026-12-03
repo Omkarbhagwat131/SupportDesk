@@ -1,0 +1,70 @@
+
+name: SupportDesk CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api-build:
+    name: API Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+
+      - name: Install API dependencies
+        run: npm ci
+        working-directory: apps/api
+      
+      - name: Generate Prisma Client
+        run: npm run prisma:generate
+        working-directory: apps/api
+        env:
+          DATABASE_URL: "postgresql://ci:ci@localhost:5432/supportdesk_ci"
+
+      - name: Build API
+        run: npm run build
+        working-directory: apps/api
+
+  web-validation:
+    name: Web Lint and Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install API dependencies
+        run: npm ci
+        working-directory: apps/api
+
+      - name: Install Web dependencies
+        run: npm ci
+        working-directory: apps/web
+
+      - name: Run Web lint
+        run: npm run lint
+        working-directory: apps/web
+
+      - name: Build Web
+        run: npm run build
+        working-directory: apps/web

@@ -1,0 +1,36 @@
+$kind: http-request
+name: TC-TKT-06 | Reject invalid ticket priority
+description: "TC-TKT-06: Reject invalid ticket priority. Expected HTTP 400 (VALIDATION_ERROR)."
+url: "{{baseUrl}}/api/tickets"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "subject": "Invalid priority",
+      "requesterEmail": "{{customerEmail}}",
+      "description": "Invalid priority should be rejected.",
+      "priority": "P0"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{customerToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-TKT-06 returns HTTP 400", function () { pm.response.to.have.status(400); });
+      pm.test("TC-TKT-06 returns the standard API envelope", function () {
+        const body = pm.response.json();
+        pm.expect(body).to.have.all.keys("data", "error", "meta");
+        pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql("VALIDATION_ERROR"); pm.expect(body.error.message).to.be.a("string").and.not.empty;
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 6000

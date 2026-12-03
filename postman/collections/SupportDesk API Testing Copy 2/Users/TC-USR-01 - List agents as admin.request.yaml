@@ -1,0 +1,30 @@
+$kind: http-request
+name: TC-USR-01 | List agents as admin
+description: "TC-USR-01: List agents as admin. Expected HTTP 200."
+url: "{{baseUrl}}/api/users/agents"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-USR-01 returns HTTP 200", function () { pm.response.to.have.status(200); });
+      pm.test("TC-USR-01 returns the standard API envelope", function () {
+        const body = pm.response.json();
+        pm.expect(body).to.have.all.keys("data", "error", "meta");
+        pm.expect(body.error).to.eql(null); pm.expect(body.meta).to.be.an("object");
+      });
+      pm.test("TC-USR-01 response checks", function () {
+        const body = pm.response.json();
+        pm.expect(body.data).to.be.an("array");
+        body.data.forEach(function (agent) { pm.expect(agent).not.to.have.property("passwordHash"); });
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 1000

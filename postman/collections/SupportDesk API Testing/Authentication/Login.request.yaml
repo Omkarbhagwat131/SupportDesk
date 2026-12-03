@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:3000/api/auth/login
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"email\": \"omkar@admin.com\",\r
+
+    \  \"password\": \"OmkarBhagwat@321\"\r
+
+    }"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: ""
+    language: text/javascript
+order: 10000

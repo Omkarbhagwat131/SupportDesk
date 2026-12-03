@@ -1,0 +1,8 @@
+$kind: http-request
+name: "{{baseUrl}}/api/tickets"
+description: ""
+url: "{{baseUrl}}/api/tickets"
+method: GET
+auth:
+  type: bearer
+order: 7000

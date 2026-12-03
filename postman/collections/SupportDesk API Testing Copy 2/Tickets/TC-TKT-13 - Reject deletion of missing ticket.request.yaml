@@ -1,0 +1,28 @@
+$kind: http-request
+name: TC-TKT-13 | Reject deletion of missing ticket
+description: "TC-TKT-13: Reject deletion of missing ticket. Expected HTTP 404 (NOT_FOUND)."
+url: "{{baseUrl}}/api/tickets/{{deleteTicketId}}"
+method: DELETE
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{agentToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-TKT-13 returns HTTP 404", function () { pm.response.to.have.status(404); });
+      pm.test("TC-TKT-13 returns the standard API envelope", function () {
+        const body = pm.response.json();
+        pm.expect(body).to.have.all.keys("data", "error", "meta");
+        pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql("NOT_FOUND"); pm.expect(body.error.message).to.be.a("string").and.not.empty;
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 15000

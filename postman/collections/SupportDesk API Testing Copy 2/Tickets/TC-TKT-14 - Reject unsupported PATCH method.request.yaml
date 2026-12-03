@@ -1,0 +1,25 @@
+$kind: http-request
+name: TC-TKT-14 | Reject unsupported PATCH method
+description: "TC-TKT-14: Reject unsupported PATCH method. Expected HTTP 404 (NOT_FOUND)."
+url: "{{baseUrl}}/api/tickets/{{ticketId}}"
+method: PATCH
+auth:
+  type: bearer
+  credentials:
+    token: "{{customerToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-TKT-14 returns HTTP 404", function () { pm.response.to.have.status(404); });
+      pm.test("TC-TKT-14 returns the standard API envelope", function () {
+        const body = pm.response.json();
+        pm.expect(body).to.have.all.keys("data", "error", "meta");
+        pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql("NOT_FOUND"); pm.expect(body.error.message).to.be.a("string").and.not.empty;
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 12000

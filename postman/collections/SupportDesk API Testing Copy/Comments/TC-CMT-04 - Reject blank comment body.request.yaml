@@ -1,0 +1,33 @@
+$kind: http-request
+name: TC-CMT-04 | Reject blank comment body
+description: "TC-CMT-04: Reject blank comment body. Expected HTTP 400 (VALIDATION_ERROR)."
+url: "{{baseUrl}}/api/tickets/{{ticketId}}/comments"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "body": "   "
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{customerToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-CMT-04 returns HTTP 400", function () { pm.response.to.have.status(400); });
+      pm.test("TC-CMT-04 returns the standard API envelope", function () {
+        const body = pm.response.json();
+        pm.expect(body).to.have.all.keys("data", "error", "meta");
+        pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql("VALIDATION_ERROR"); pm.expect(body.error.message).to.be.a("string").and.not.empty;
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 4000

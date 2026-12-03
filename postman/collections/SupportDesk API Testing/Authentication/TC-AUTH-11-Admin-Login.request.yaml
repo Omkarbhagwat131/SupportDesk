@@ -1,0 +1,34 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"email\": \"{{adminEmail}}\",\r
+
+    \  \"password\": \"{{adminPassword}}\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      const body = pm.response.json();
+
+      pm.test("Admin login returns HTTP 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Admin token is returned", function () {
+                pm.expect(body.data?.token)
+              .to.be.a("string")
+              .and.not.empty;
+      });
+
+      if (pm.response.code === 200 && body.data?.token) {
+          pm.environment.set("adminToken", body.data.token);
+          console.log("Admin token captured successfully");
+      }
+    language: text/javascript
+order: 13000

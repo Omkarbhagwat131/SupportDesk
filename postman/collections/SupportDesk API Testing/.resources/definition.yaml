@@ -1,0 +1,17 @@
+$kind: collection
+description: ""
+variables:
+  - key: customerId
+    value: ""
+    disabled: false
+    secret: false
+  - key: ticketSubject
+    value: ""
+    disabled: false
+    secret: false
+  - key: json_web_token_0nin
+    secret: true
+    disabled: false
+  - key: json_web_token_136j
+    secret: true
+    disabled: false

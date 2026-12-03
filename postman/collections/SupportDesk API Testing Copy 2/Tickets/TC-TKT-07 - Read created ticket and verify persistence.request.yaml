@@ -1,0 +1,30 @@
+$kind: http-request
+name: TC-TKT-07 | Read created ticket and verify persistence
+description: "TC-TKT-07: Read created ticket and verify persistence. Expected HTTP 200."
+url: "{{baseUrl}}/api/tickets/{{ticketId}}"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{customerToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-TKT-07 returns HTTP 200", function () { pm.response.to.have.status(200); });
+      pm.test("TC-TKT-07 returns the standard API envelope", function () {
+        const body = pm.response.json();
+        pm.expect(body).to.have.all.keys("data", "error", "meta");
+        pm.expect(body.error).to.eql(null); pm.expect(body.meta).to.be.an("object");
+      });
+      pm.test("TC-TKT-07 response checks", function () {
+        const body = pm.response.json();
+        pm.expect(body.data.id).to.eql(pm.environment.get("ticketId"));
+        pm.expect(body.data.subject).to.eql(pm.collectionVariables.get("ticketSubject"));
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 7000

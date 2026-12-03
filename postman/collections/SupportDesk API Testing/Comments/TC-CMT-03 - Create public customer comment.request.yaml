@@ -1,0 +1,39 @@
+$kind: http-request
+name: TC-CMT-03 | Create public customer comment
+description: "TC-CMT-03: Create public customer comment. Expected HTTP 201."
+url: "{{baseUrl}}/api/tickets/{{ticketId}}/comments"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "body": "SupportDesk API QA comment."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{customerToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-CMT-03 returns HTTP 201", function () { pm.response.to.have.status(201); });
+      pm.test("TC-CMT-03 returns the standard API envelope", function () {
+        const body = pm.response.json();
+        pm.expect(body).to.have.all.keys("data", "error", "meta");
+        pm.expect(body.error).to.eql(null); pm.expect(body.meta).to.be.an("object");
+      });
+      pm.test("TC-CMT-03 response checks", function () {
+        const body = pm.response.json();
+        pm.expect(body.data.isInternal).to.eql(false);
+        pm.expect(body.data.author.id).to.eql(pm.collectionVariables.get("customerId"));
+        pm.environment.set("commentId", body.data.id);
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 3000

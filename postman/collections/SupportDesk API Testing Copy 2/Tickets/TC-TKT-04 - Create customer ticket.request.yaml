@@ -1,0 +1,51 @@
+$kind: http-request
+name: TC-TKT-04 | Create customer ticket
+description: "TC-TKT-04: Create customer ticket. Expected HTTP 201."
+url: "{{baseUrl}}/api/tickets"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "subject": "SupportDesk QA ticket",
+      "requesterEmail": "{{customerEmail}}",
+      "description": "QA test ticket for API verification."
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{customerToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-TKT-04 returns HTTP 201", function () {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test("TC-TKT-04 returns the standard API envelope", function () {
+          const body = pm.response.json();
+
+          pm.expect(body).to.have.all.keys("data", "error", "meta");
+          pm.expect(body.error).to.eql(null);
+          pm.expect(body.meta).to.be.an("object");
+      });
+      pm.test("TC-TKT-04 response checks", function () {
+          const body = pm.response.json();
+
+          pm.expect(body.data.id).to.be.a("string").and.not.empty;
+          pm.expect(body.data.requesterId).to.eql(body.data.requesterId);
+
+          pm.environment.set("ticketId", body.data.id);
+          pm.collectionVariables.set("ticketSubject", body.data.subject);
+
+          console.log("Ticket ID saved:", body.data.id);
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 4000

@@ -2,6 +2,27 @@
 workspace:
   id: 2d9140fe-ba22-4720-848f-770e83e9f0bb
 
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/Performance Test Sample Collection: 59103599-3821d1a6-6c27-4a04-8291-b8f37b6a7f4c
+    ../postman/collections/SupportDesk API Testing: 59103599-1a1e2316-9d89-4db1-bd67-5e8c6f4702b8
+    ../postman/collections/SupportDesk API Testing Copy: 8087a8f9-2d23-48e6-9a61-2b3530e96771
+    ../postman/collections/SupportDesk API Testing Copy 2: 4a471c55-122f-4646-959e-2e45d2aa0348
+  environments:
+    ../postman/environments/SupportDesk Environment.environment.yaml: 59103599-726b44b4-38ec-46ae-b6a4-2a35919b59cc
+  documents:
+    ../postman/documents/api-bug-report.md: b7a5b425-09ab-485a-a1d5-dd99aa7a3c8f
+    ../postman/documents/api-test-cases.md: 70b85aa4-f090-4fd5-a969-10805e6aebd3
+    ../postman/documents/day-10-auth-results.md: 2e024236-6565-48bf-b642-e468973735f4
+    ../postman/documents/eod-api-qa-report.md: a4bc99c8-6c3a-4506-8aa7-b99b6e88a43e
+    ../postman/documents/SupportDesk API Methods.md: 4c6b10aa-987e-487c-bc72-77f6e470d0c7
+    ../postman/documents/SupportDesk API Reference.md: 26b91183-6fbd-40c0-8ba3-04c57c1a3348
+    ../postman/documents/tickets-api-runs.md: c1c325cb-e13c-4c2f-ad63-620f7c8728a9
+  globals:
+    ../postman/globals/workspace.globals.yaml: a06d4727-fa83-4e47-8d66-2e41aa0eae69
+
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:
 #localResources:

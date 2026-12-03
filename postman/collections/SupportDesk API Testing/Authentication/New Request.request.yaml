@@ -1,0 +1,11 @@
+$kind: http-request
+url: ""
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_136j}}"
+order: 11000

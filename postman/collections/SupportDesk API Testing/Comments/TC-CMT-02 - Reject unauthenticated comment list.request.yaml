@@ -1,0 +1,23 @@
+$kind: http-request
+name: TC-CMT-02 | Reject unauthenticated comment list
+description: "TC-CMT-02: Reject unauthenticated comment list. Expected HTTP 401 (UNAUTHORIZED)."
+url: "{{baseUrl}}/api/tickets/no-such-ticket-qa/comments"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-CMT-02 returns HTTP 401", function () { pm.response.to.have.status(401); });
+      pm.test("TC-CMT-02 returns the standard API envelope", function () {
+        const body = pm.response.json();
+        pm.expect(body).to.have.all.keys("data", "error", "meta");
+        pm.expect(body.data).to.eql(null); pm.expect(body.error.code).to.eql("UNAUTHORIZED"); pm.expect(body.error.message).to.be.a("string").and.not.empty;
+      });
+    language: text/javascript
+settings:
+  protocolVersion: auto
+  strictSSL: true
+  followRedirects: true
+  disableCookies: false
+order: 2000
